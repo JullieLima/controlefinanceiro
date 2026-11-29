@@ -23,6 +23,15 @@ export default function Login() {
     setBusy(false)
   }
 
+const google = async () => {
+  setMsg(null)
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin },
+  })
+  if (error) setMsg(error.message)
+}
+
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       <form onSubmit={submit} className="card w-full max-w-sm space-y-4">
@@ -32,6 +41,9 @@ export default function Login() {
           <p className="text-sm text-slate-500">{mode === 'in' ? 'Entre na sua conta' : 'Crie sua conta'}</p>
         </div>
         <div>
+        <button type="button" className="btn w-full" onClick={google}>
+  Entrar com Google
+</button>
           <label className="label">E-mail</label>
           <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
