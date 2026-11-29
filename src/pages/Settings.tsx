@@ -138,7 +138,7 @@ function PaymentMethods() {
             </Field>
             {form.kind === 'credit' && (
               <>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                   <Field label="Dia do fechamento">
                     <input className="input" inputMode="numeric" value={form.closing_day} onChange={(e) => setForm({ ...form, closing_day: e.target.value })} placeholder="Ex.: 25" />
                   </Field>
@@ -218,7 +218,7 @@ function Categories() {
         <div className="grid gap-2 sm:grid-cols-2">
           {list.map((c) => (
             <div key={c.id} className="card flex items-center justify-between !py-3">
-              <div className="flex min-w-0 items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: c.color }} />
                 <span className="truncate font-medium">{c.name}</span>
                 {c.type === 'expense' && (
@@ -247,7 +247,7 @@ function Categories() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <p className="text-sm text-slate-500">A natureza de cada gasto (50/30/20) alimenta o Orçamento automaticamente.</p>
         <button className="btn btn-primary" onClick={() => open()}>
           + Categoria

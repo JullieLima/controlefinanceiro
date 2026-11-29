@@ -127,7 +127,7 @@ export default function Debts() {
         }
       />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 lg:grid-cols-4">
         <Stat label="Valor das dívidas" value={money(totalDebt(debts.rows))} tone={open.length ? 'bad' : 'good'} hint={`${open.length} em aberto`} />
         <Stat label="Para quitar tudo (ofertas)" value={money(totalOffers(debts.rows))} hint="soma dos valores ofertados" />
         <Stat label="Desconto das ofertas" value={money(savings)} tone={savings > 0 ? 'good' : 'default'} />
@@ -152,14 +152,14 @@ export default function Debts() {
                   </span>
                 </div>
 
-                <div className="mt-3 grid grid-cols-2 gap-3">
+                <div className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
                   <div>
                     <div className="text-xs text-slate-500">Valor da dívida</div>
-                    <div className="text-lg font-bold">{money(d.remaining_amount)}</div>
+                    <div className="break-words text-lg font-bold">{money(d.remaining_amount)}</div>
                   </div>
                   <div className="rounded-xl bg-emerald-50 p-2">
                     <div className="text-xs text-emerald-700">Oferta para quitar</div>
-                    <div className="text-lg font-bold text-emerald-700">{d.offer_amount > 0 ? money(d.offer_amount) : '—'}</div>
+                    <div className="break-words text-lg font-bold text-emerald-700">{d.offer_amount > 0 ? money(d.offer_amount) : '—'}</div>
                     {d.offer_amount > 0 && (
                       <div className="text-xs text-emerald-700">
                         {pct(disc)} de desconto{d.offer_date ? ` · em ${dateBR(d.offer_date)}` : ''}
@@ -202,7 +202,7 @@ export default function Debts() {
             <Field label="Credor / empresa (opcional)">
               <input className="input" value={form.creditor} onChange={(e) => setForm({ ...form, creditor: e.target.value })} />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
               <Field label="Valor atual da dívida (R$)">
                 <input className="input" inputMode="decimal" value={form.remaining_amount} onChange={(e) => setForm({ ...form, remaining_amount: e.target.value })} />
               </Field>

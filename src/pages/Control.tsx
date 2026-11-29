@@ -147,7 +147,7 @@ export default function Control() {
     const c = catOf(t.category_id)
     const m = methodOf(t.payment_method_id)
     return (
-      <li className="flex items-center gap-3 px-4 py-3">
+      <li className="flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
         <span className="h-8 w-8 shrink-0 rounded-full" style={{ background: (c?.color ?? '#94a3b8') + '33', border: `2px solid ${c?.color ?? '#94a3b8'}` }} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
@@ -169,7 +169,7 @@ export default function Control() {
         >
           {t.paid ? (t.type === 'income' ? 'recebido' : 'pago') : t.type === 'income' ? 'a receber' : 'pendente'}
         </button>
-        <div className={`w-24 text-right text-sm font-semibold ${t.type === 'income' ? 'text-emerald-600' : 'text-red-600'}`}>
+        <div className={`w-auto min-w-[4.5rem] shrink-0 text-right text-xs font-semibold sm:w-24 sm:text-sm ${t.type === 'income' ? 'text-emerald-600' : 'text-red-600'}`}>
           {t.type === 'income' ? '+' : '−'} {money(t.amount)}
         </div>
         <button className="btn !px-2" aria-label="Editar" onClick={() => edit(t)}>
@@ -316,7 +316,7 @@ export default function Control() {
             <Field label="Nome">
               <input className="input" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Ex.: Mercado, Salário, Aluguel" />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
               <Field label={!form.id && form.type === 'expense' && formInstallments > 1 ? 'Valor total (R$)' : form.id && form.installments !== '1' ? 'Valor desta parcela (R$)' : 'Valor (R$)'}>
                 <input className="input" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="0,00" />
               </Field>

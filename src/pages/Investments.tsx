@@ -215,11 +215,11 @@ export default function Investments() {
         title="Investimentos"
         subtitle="Carteira com cotações atualizadas"
         action={
-          <div className="flex gap-2">
-            <button className="btn" onClick={refresh} disabled={updating}>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn flex-1 sm:flex-none" onClick={refresh} disabled={updating}>
               {updating ? 'Atualizando…' : '↻ Atualizar cotações'}
             </button>
-            <button className="btn btn-primary" onClick={() => setForm(blank)}>
+            <button className="btn btn-primary flex-1 sm:flex-none" onClick={() => setForm(blank)}>
               + Novo investimento
             </button>
           </div>
@@ -237,7 +237,7 @@ export default function Investments() {
         </div>
       )}
 
-      <div className="mb-1 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-1 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 lg:grid-cols-4">
         <Stat label="Total investido" value={money(invested)} />
         <Stat label="Valor atual" value={money(current)} />
         <Stat label="Rentabilidade" value={`${money(gain)}`} tone={gain >= 0 ? 'good' : 'bad'} hint={invested > 0 ? `${sign(gainPct)}${pct(gainPct, 2)} sobre o investido` : undefined} />
@@ -426,7 +426,7 @@ export default function Investments() {
 
             <div className="rounded-xl bg-indigo-50 p-3">
               <p className="mb-2 text-xs text-indigo-700">Ação, FII ou ETF da B3? Informe o ticker e a quantidade para cotação automática. Renda fixa e fundos abertos ficam sem ticker.</p>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <Field label="Ticker">
                   <input className="input" value={form.ticker} onChange={(e) => setForm({ ...form, ticker: e.target.value.toUpperCase() })} placeholder="MXRF11" />
                 </Field>
@@ -439,7 +439,7 @@ export default function Investments() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
               <Field label="Valor investido (R$)">
                 <input className="input" inputMode="decimal" value={form.invested_amount} onChange={(e) => setForm({ ...form, invested_amount: e.target.value })} placeholder={form.ticker ? 'quantidade × preço médio' : ''} />
               </Field>
@@ -461,7 +461,7 @@ export default function Investments() {
           <div className="space-y-3">
             <p className="text-sm text-slate-600">{move.inv.name}</p>
             {move.inv.ticker && move.inv.quantity ? (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                 <Field label="Quantidade">
                   <input className="input" inputMode="decimal" value={move.qty} onChange={(e) => setMove({ ...move, qty: e.target.value })} autoFocus />
                 </Field>

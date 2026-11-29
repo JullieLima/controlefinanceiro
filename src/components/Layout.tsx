@@ -1,5 +1,5 @@
-import { ReactNode } from 'react'
-import { NavLink } from 'react-router-dom'
+import { ReactNode, useState } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 
 const links = [
@@ -15,6 +15,10 @@ const links = [
 
 export default function Layout({ children }: { children: ReactNode }) {
   const { session, signOut } = useAuth()
+  const { pathname } = useLocation()
+  const [moreOpen, setMoreOpen] = useState(false)
+  const primaryLinks = links.slice(0, 4)
+  const moreLinks = links.slice(4)
 
   const cls = ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${
@@ -42,31 +46,68 @@ export default function Layout({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="flex-1 p-4 pb-24 md:p-8 md:pb-8">
-        <div className="mx-auto max-w-5xl">{children}</div>
+      <main className="flex-1 p-3 pb-24 sm:p-4 sm:pb-24 md:p-8 md:pb-8">
+        <div className="mx-auto max-w-5xl min-w-0">{children}</div>
       </main>
 
       {/* Barra inferior (celular) */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex overflow-x-auto border-t border-slate-200 bg-white md:hidden">
-        {links.map((l) => (
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+        {primaryLinks.map((l) => (
           <NavLink
             key={l.to}
             to={l.to}
             end={l.to === '/'}
+            onClick={() => setMoreOpen(false)}
             className={({ isActive }) =>
-              `flex min-w-[4.5rem] flex-1 flex-col items-center gap-0.5 px-2 py-2 text-[11px] ${
+              `flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[10px] ${
                 isActive ? 'text-brand-700 font-semibold' : 'text-slate-500'
               }`
             }
           >
             <span className="text-lg leading-none">{l.icon}</span>
-            {l.label}
+            <span className="max-w-full truncate">{l.label}</span>
           </NavLink>
         ))}
-        <button onClick={signOut} className="flex min-w-[4.5rem] flex-1 flex-col items-center gap-0.5 px-2 py-2 text-[11px] text-red-500">
-          <span className="text-lg leading-none">🚪</span>
-          Sair
-        </button>
+        <div className="relative flex min-w-0 flex-1">
+          {moreOpen && (
+            <div className="absolute bottom-full right-2 mb-2 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">
+              {moreLinks.map((l) => (
+                <NavLink
+                  key={l.to}
+                  to={l.to}
+                  onClick={() => setMoreOpen(false)}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium ${
+                      isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100'
+                    }`
+                  }
+                >
+                  <span>{l.icon}</span>
+                  {l.label}
+                </NavLink>
+              ))}
+              <button
+                onClick={signOut}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+              >
+                <span>🚪</span>
+                Sair
+              </button>
+            </div>
+          )}
+          <button
+            type="button"
+            aria-expanded={moreOpen}
+            aria-label={moreOpen ? 'Fechar mais opções' : 'Abrir mais opções'}
+            onClick={() => setMoreOpen(!moreOpen)}
+            className={`flex w-full flex-col items-center gap-0.5 px-1 py-2 text-[10px] ${
+              moreOpen || moreLinks.some((l) => pathname === l.to) ? 'font-semibold text-brand-700' : 'text-slate-500'
+            }`}
+          >
+            <span className="text-lg leading-none">☰</span>
+            Mais
+          </button>
+        </div>
       </nav>
     </div>
   )

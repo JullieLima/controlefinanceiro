@@ -63,7 +63,7 @@ export default function Budget() {
         </div>
       ) : (
         <>
-          <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="mb-4 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 lg:grid-cols-4">
             <div className="card">
               <div className="text-xs font-medium uppercase text-slate-500">Renda do mês</div>
               <div className="mt-1 text-xl font-bold text-emerald-600">{money(b.income)}</div>
