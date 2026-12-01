@@ -20,6 +20,85 @@ interface Form {
   repeat: string
 }
 
+/* ------------------------------------------------------------------ */
+/* Componentes de lista                                                */
+/* Ficam FORA do componente da página: se fossem declarados dentro,   */
+/* o React recriaria todas as linhas a cada letra digitada no formulário. */
+/* ------------------------------------------------------------------ */
+interface RowProps {
+  t: Transaction
+  cat?: Category
+  method?: PaymentMethod
+  onEdit: (t: Transaction) => void
+  onDelete: (t: Transaction) => void
+  onToggle: (t: Transaction) => void
+}
+
+function TxRow({ t, cat, method, onEdit, onDelete, onToggle }: RowProps) {
+  return (
+    <li className="flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
+          <span className="truncate">{t.description}</span>
+          {t.installments > 1 && (
+            <span className="badge bg-indigo-100 text-indigo-700">
+              {t.installment_number}/{t.installments}
+            </span>
+          )}
+        </div>
+        <div className="truncate text-xs text-slate-500">
+          {cat?.name ?? 'Sem categoria'} · {method?.name ?? 'Sem forma de pagamento'} · {dayMonthBR(t.date)}
+        </div>
+      </div>
+      <button
+        onClick={() => onToggle(t)}
+        className={`badge hidden sm:inline-block ${t.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}
+        title="Clique para alternar"
+      >
+        {t.paid ? (t.type === 'income' ? 'recebido' : 'pago') : t.type === 'income' ? 'a receber' : 'pendente'}
+      </button>
+      <div className={`w-auto min-w-[4.5rem] shrink-0 text-right text-xs font-semibold sm:w-24 sm:text-sm ${t.type === 'income' ? 'text-emerald-600' : 'text-red-600'}`}>
+        {t.type === 'income' ? '+' : '−'} {money(t.amount)}
+      </div>
+      <button className="btn !px-2" aria-label="Editar" onClick={() => onEdit(t)}>
+        ✏️
+      </button>
+      <button className="btn btn-danger !px-2" aria-label="Excluir" onClick={() => onDelete(t)}>
+        🗑
+      </button>
+    </li>
+  )
+}
+
+function Section({ title, total, children, hint }: { title: string; total?: number; children: ReactNode; hint?: string }) {
+  return (
+    <div className="card !p-0 overflow-hidden">
+      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+        <div>
+          <h3 className="font-semibold">{title}</h3>
+          {hint && <div className="text-xs text-slate-500">{hint}</div>}
+        </div>
+        {total !== undefined && <div className="text-sm font-semibold">{money(total)}</div>}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function TxList({ items, emptyText, row }: { items: Transaction[]; emptyText: string; row: (t: Transaction) => ReactNode }) {
+  if (items.length === 0) {
+    return (
+      <div className="p-4">
+        <Empty>{emptyText}</Empty>
+      </div>
+    )
+  }
+  return <ul className="divide-y divide-slate-100">{items.map(row)}</ul>
+}
+
+/* ------------------------------------------------------------------ */
+/* Página                                                              */
+/* ------------------------------------------------------------------ */
 export default function Control() {
   const tx = useTable<Transaction>('transactions', 'date', false)
   const cats = useTable<Category>('categories', 'name', true)
@@ -28,6 +107,7 @@ export default function Control() {
 
   const [month, setMonth] = useState(currentMonth())
   const [form, setForm] = useState<Form | null>(null)
+  const [saving, setSaving] = useState(false)
 
   const methodOf = (id: string | null) => methods.rows.find((m) => m.id === id)
   const catOf = (id: string | null) => cats.rows.find((c) => c.id === id)
@@ -57,7 +137,7 @@ export default function Control() {
 
   // ---------- salvar ----------
   const save = async () => {
-    if (!form) return
+    if (!form || saving) return
     const amount = numberInput(form.amount)
     if (amount <= 0) return alert('Informe um valor maior que zero.')
     if (!form.description.trim()) return alert('Dê um nome para o lançamento.')
@@ -77,34 +157,45 @@ export default function Control() {
       is_fixed: form.type === 'expense' && !credit && form.is_fixed,
     }
 
-    if (form.id) {
-      const ok = await tx.update(form.id, { ...base, amount, date: form.date, ref_date: refFor(form.date), paid: form.paid })
-      if (ok) setForm(null)
-      return
-    }
-
-    const n = form.type === 'expense' ? Math.max(1, Math.floor(Number(form.installments) || 1)) : 1
-    const rep = n === 1 ? Math.max(0, Math.floor(Number(form.repeat) || 0)) : 0
-    const count = n > 1 ? n : 1 + rep
-    const group = count > 1 ? crypto.randomUUID() : null
-    const per = n > 1 ? Math.floor((amount / n) * 100) / 100 : amount
-
-    const rows = Array.from({ length: count }, (_, i) => {
-      const date = addMonthsISO(form.date, i)
-      const amt = n > 1 && i === n - 1 ? round2(amount - per * (n - 1)) : per
-      return {
-        ...base,
-        amount: amt,
-        date,
-        ref_date: refFor(date),
-        paid: i === 0 ? form.paid : false,
-        installments: n,
-        installment_number: n > 1 ? i + 1 : 1,
-        group_id: group,
+    setSaving(true)
+    try {
+      if (form.id) {
+        const ok = await tx.update(form.id, { ...base, amount, date: form.date, ref_date: refFor(form.date), paid: form.paid })
+        if (ok) setForm(null)
+        return
       }
-    })
-    const ok = await tx.insert(rows)
-    if (ok) setForm(null)
+
+      const n = form.type === 'expense' ? Math.max(1, Math.floor(Number(form.installments) || 1)) : 1
+      const rep = n === 1 ? Math.max(0, Math.floor(Number(form.repeat) || 0)) : 0
+      const count = n > 1 ? n : 1 + rep
+      const group = count > 1 ? crypto.randomUUID() : null
+      const per = n > 1 ? Math.floor((amount / n) * 100) / 100 : amount
+
+      const rows = Array.from({ length: count }, (_, i) => {
+        const date = addMonthsISO(form.date, i)
+        const amt = n > 1 && i === n - 1 ? round2(amount - per * (n - 1)) : per
+        return {
+          ...base,
+          amount: amt,
+          date,
+          ref_date: refFor(date),
+          paid: i === 0 ? form.paid : false,
+          installments: n,
+          installment_number: n > 1 ? i + 1 : 1,
+          group_id: group,
+        }
+      })
+      const ok = await tx.insert(rows)
+      if (ok) {
+        // se o mês do lançamento é outro, mostra o mês onde ele caiu
+        setMonth((m) => (rows.some((r) => r.ref_date.startsWith(m)) ? m : rows[0].ref_date.slice(0, 7)))
+        setForm(null)
+      }
+    } catch (e) {
+      alert('Não foi possível salvar: ' + (e instanceof Error ? e.message : 'erro de conexão'))
+    } finally {
+      setSaving(false)
+    }
   }
 
   const edit = (t: Transaction) =>
@@ -112,7 +203,7 @@ export default function Control() {
       id: t.id,
       type: t.type,
       description: t.description,
-      amount: String(t.amount),
+      amount: String(t.amount).replace('.', ','),
       date: t.date,
       category_id: t.category_id ?? '',
       payment_method_id: t.payment_method_id ?? '',
@@ -142,71 +233,9 @@ export default function Control() {
     await tx.reload()
   }
 
-  // ---------- linha ----------
-  const Row = ({ t }: { t: Transaction }) => {
-    const c = catOf(t.category_id)
-    const m = methodOf(t.payment_method_id)
-    return (
-      <li className="flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
-        <span className="h-8 w-8 shrink-0 rounded-full" style={{ background: (c?.color ?? '#94a3b8') + '33', border: `2px solid ${c?.color ?? '#94a3b8'}` }} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
-            <span className="truncate">{t.description}</span>
-            {t.installments > 1 && (
-              <span className="badge bg-indigo-100 text-indigo-700">
-                {t.installment_number}/{t.installments}
-              </span>
-            )}
-          </div>
-          <div className="truncate text-xs text-slate-500">
-            {c?.name ?? 'Sem categoria'} · {m?.name ?? 'Sem forma de pagamento'} · {dayMonthBR(t.date)}
-          </div>
-        </div>
-        <button
-          onClick={() => togglePaid(t)}
-          className={`badge hidden sm:inline-block ${t.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}
-          title="Clique para alternar"
-        >
-          {t.paid ? (t.type === 'income' ? 'recebido' : 'pago') : t.type === 'income' ? 'a receber' : 'pendente'}
-        </button>
-        <div className={`w-auto min-w-[4.5rem] shrink-0 text-right text-xs font-semibold sm:w-24 sm:text-sm ${t.type === 'income' ? 'text-emerald-600' : 'text-red-600'}`}>
-          {t.type === 'income' ? '+' : '−'} {money(t.amount)}
-        </div>
-        <button className="btn !px-2" aria-label="Editar" onClick={() => edit(t)}>
-          ✏️
-        </button>
-        <button className="btn btn-danger !px-2" aria-label="Excluir" onClick={() => del(t)}>
-          🗑
-        </button>
-      </li>
-    )
-  }
-
-  const Section = ({ title, total, children, hint }: { title: string; total?: number; children: ReactNode; hint?: string }) => (
-    <div className="card !p-0 overflow-hidden">
-      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-        <div>
-          <h3 className="font-semibold">{title}</h3>
-          {hint && <div className="text-xs text-slate-500">{hint}</div>}
-        </div>
-        {total !== undefined && <div className="text-sm font-semibold">{money(total)}</div>}
-      </div>
-      {children}
-    </div>
+  const row = (t: Transaction) => (
+    <TxRow key={t.id} t={t} cat={catOf(t.category_id)} method={methodOf(t.payment_method_id)} onEdit={edit} onDelete={del} onToggle={togglePaid} />
   )
-
-  const List = ({ items, emptyText }: { items: Transaction[]; emptyText: string }) =>
-    items.length === 0 ? (
-      <div className="p-4">
-        <Empty>{emptyText}</Empty>
-      </div>
-    ) : (
-      <ul className="divide-y divide-slate-100">
-        {items.map((t) => (
-          <Row key={t.id} t={t} />
-        ))}
-      </ul>
-    )
 
   // ---------- formulário ----------
   const formMethod = form ? methodOf(form.payment_method_id) : undefined
@@ -233,6 +262,12 @@ export default function Control() {
         <MonthPicker value={month} onChange={setMonth} />
       </div>
 
+      {tx.error && (
+        <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          Não consegui carregar os lançamentos: {tx.error}
+        </div>
+      )}
+
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Stat label="Entradas do mês" value={money(s.income)} tone="good" hint={s.pendingIncome > 0 ? `${money(s.pendingIncome)} ainda a receber` : undefined} />
         <Stat label="Saídas do mês" value={money(s.expense)} tone="bad" hint={s.pendingExpense > 0 ? `${money(s.pendingExpense)} ainda a pagar` : undefined} />
@@ -249,18 +284,16 @@ export default function Control() {
       ) : (
         <div className="space-y-4">
           <Section title="Entradas" total={sum(incomes.map((t) => t.amount))}>
-            <List items={incomes} emptyText="Nenhuma entrada neste mês." />
+            <TxList items={incomes} emptyText="Nenhuma entrada neste mês." row={row} />
           </Section>
 
           <Section title="Contas fixas" total={sum(fixed.map((t) => t.amount))} hint="Aluguel, internet, luz, assinaturas…">
-            <List items={fixed} emptyText="Nenhuma conta fixa neste mês. Ao lançar um gasto, marque “Conta fixa”." />
+            <TxList items={fixed} emptyText="Nenhuma conta fixa neste mês. Ao lançar um gasto, marque “Conta fixa”." row={row} />
           </Section>
 
           <div className="space-y-3">
             <h2 className="px-1 text-sm font-semibold text-slate-500">CARTÕES DE CRÉDITO</h2>
-            {creditMethods.length === 0 && (
-              <Empty>Cadastre seus cartões em Configurações (com fechamento e vencimento da fatura).</Empty>
-            )}
+            {creditMethods.length === 0 && <Empty>Cadastre seus cartões em Configurações (com fechamento e vencimento da fatura).</Empty>}
             {creditMethods.map((m) => {
               const items = cardTx.filter((t) => t.payment_method_id === m.id)
               const total = sum(items.map((t) => t.amount))
@@ -274,7 +307,7 @@ export default function Control() {
                   total={total}
                   hint={dates ? `Fecha em ${dateBR(dates.closeISO)} · vence em ${dateBR(dates.dueISO)}` : 'Defina fechamento e vencimento em Configurações'}
                 >
-                  <List items={items} emptyText="Nenhuma compra nesta fatura." />
+                  <TxList items={items} emptyText="Nenhuma compra nesta fatura." row={row} />
                   {items.length > 0 && (
                     <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2 text-sm">
                       <span className={overdue ? 'font-semibold text-red-600' : 'text-slate-600'}>
@@ -292,18 +325,18 @@ export default function Control() {
             })}
             {cardTx.some((t) => !methodOf(t.payment_method_id)) && (
               <Section title="Cartão removido" total={sum(cardTx.filter((t) => !methodOf(t.payment_method_id)).map((t) => t.amount))}>
-                <List items={cardTx.filter((t) => !methodOf(t.payment_method_id))} emptyText="" />
+                <TxList items={cardTx.filter((t) => !methodOf(t.payment_method_id))} emptyText="" row={row} />
               </Section>
             )}
           </div>
 
           <Section title="Débito / Pix / outros" total={sum(others.map((t) => t.amount))}>
-            <List items={others} emptyText="Nenhum gasto neste mês." />
+            <TxList items={others} emptyText="Nenhum gasto neste mês." row={row} />
           </Section>
         </div>
       )}
 
-      <Modal open={!!form} onClose={() => setForm(null)} title={form?.id ? 'Editar lançamento' : 'Novo lançamento'}>
+      <Modal open={!!form} onClose={() => !saving && setForm(null)} title={form?.id ? 'Editar lançamento' : 'Novo lançamento'}>
         {form && (
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2">
@@ -350,6 +383,7 @@ export default function Control() {
                   </option>
                 ))}
               </select>
+              {methods.rows.length === 0 && <p className="mt-1 text-xs text-amber-700">Nenhuma forma de pagamento cadastrada. Cadastre em Configurações.</p>}
             </Field>
             {invoicePreview && (
               <p className="rounded-lg bg-indigo-50 px-3 py-2 text-xs text-indigo-700">
@@ -386,8 +420,8 @@ export default function Control() {
               <input type="checkbox" checked={form.paid} onChange={(e) => setForm({ ...form, paid: e.target.checked })} />
               {form.type === 'income' ? 'Já recebido' : 'Já pago'}
             </label>
-            <button className="btn btn-primary w-full" onClick={save}>
-              Salvar
+            <button className="btn btn-primary w-full" onClick={save} disabled={saving}>
+              {saving ? 'Salvando…' : 'Salvar'}
             </button>
           </div>
         )}

@@ -11,7 +11,7 @@
   .btn { @apply inline-flex items-center justify-center gap-1 rounded-xl px-3.5 py-2 text-sm font-medium transition border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-50; }
   .btn-primary { @apply bg-brand-600 hover:bg-brand-700 text-white border-transparent; }
   .btn-danger { @apply text-red-600 hover:bg-red-50; }
-  .input { @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100; }
+  .input { @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100; }
   .label { @apply block text-xs font-medium text-slate-500 mb-1; }
   .badge { @apply inline-block rounded-full px-2 py-0.5 text-xs font-medium; }
 }

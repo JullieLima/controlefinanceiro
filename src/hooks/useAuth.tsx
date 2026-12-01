@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
+import { clearTableCache } from './useTable'
 
 interface AuthCtx {
   session: Session | null
@@ -19,7 +20,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(data.session)
       setLoading(false)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      if (!s) clearTableCache() // não deixa dados de uma conta aparecerem em outra
+      setSession(s)
+    })
     return () => sub.subscription.unsubscribe()
   }, [])
 

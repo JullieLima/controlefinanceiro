@@ -6,7 +6,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-900/50 p-0 md:p-4" onClick={onClose}>
       <div
-        className="w-full md:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl md:rounded-2xl bg-white p-5 shadow-xl"
+        className="w-full md:max-w-md max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-2xl md:rounded-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
@@ -81,4 +81,15 @@ export const Empty = ({ children }: { children: ReactNode }) => (
   <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{children}</div>
 )
 
-export const numberInput = (v: string) => (v === '' ? 0 : parseFloat(v.replace(',', '.')) || 0)
+/**
+ * Lê valores digitados no padrão brasileiro:
+ * "701,57" → 701.57 · "1.500,00" → 1500 · "1.500" → 1500 · "12.5" → 12.5
+ */
+export const numberInput = (v: string) => {
+  const s = v.trim().replace(/\s/g, '')
+  if (!s) return 0
+  let n = s
+  if (s.includes(',')) n = s.replace(/\./g, '').replace(',', '.')
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) n = s.replace(/\./g, '')
+  return parseFloat(n) || 0
+}
