@@ -46,7 +46,7 @@ export default function Debts() {
       remaining_amount: remaining,
       offer_amount: offerAmount,
       offer_date: offerAmount > 0 ? (current && current.offer_amount === offerAmount ? current.offer_date : todayISO()) : null,
-      status: remaining <= 0 ? 'paid' : form.status,
+      status: form.status,
       notes: form.notes,
     }
     let debtId = form.id
@@ -203,7 +203,7 @@ export default function Debts() {
               <input className="input" value={form.creditor} onChange={(e) => setForm({ ...form, creditor: e.target.value })} />
             </Field>
             <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
-              <Field label="Valor atual da dívida (R$)">
+              <Field label="Saldo atual da dívida (opcional)">
                 <input className="input" inputMode="decimal" value={form.remaining_amount} onChange={(e) => setForm({ ...form, remaining_amount: e.target.value })} />
               </Field>
               <Field label="Oferta para quitar (R$)">
