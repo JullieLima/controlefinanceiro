@@ -5,6 +5,7 @@ import type { Account, Category, PaymentMethod, Transaction, TxType } from '../l
 import { addMonthsISO, currentMonth, dateBR, dayMonthBR, money, shiftMonth, todayISO } from '../lib/format'
 import { inPeriod, invoiceDatesForDueMonth, invoiceFor, round2, sum, summarize } from '../lib/finance'
 import { Empty, Field, Modal, MonthPicker, numberInput, PageHeader, Stat } from '../components/ui'
+import { Icon } from '../components/Icon'
 
 interface Form {
   id?: string
@@ -32,14 +33,34 @@ interface RowProps {
   onEdit: (t: Transaction) => void
   onDelete: (t: Transaction) => void
   onToggle: (t: Transaction) => void
+  /** mostra a caixinha de "pago" na frente da linha */
+  checkable?: boolean
 }
 
-function TxRow({ t, cat, method, onEdit, onDelete, onToggle }: RowProps) {
+function TxRow({ t, cat, method, onEdit, onDelete, onToggle, checkable }: RowProps) {
   return (
     <li className="flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
+      {checkable && (
+        <button
+          type="button"
+          onClick={() => onToggle(t)}
+          aria-pressed={t.paid}
+          aria-label={t.paid ? 'Marcar como pendente' : 'Marcar como pago'}
+          title={t.paid ? 'Pago: toque para desmarcar' : 'Toque para marcar como pago'}
+          className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center"
+        >
+          <span
+            className={`flex h-7 w-7 items-center justify-center rounded-full border-2 transition ${
+              t.paid ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 bg-white text-transparent hover:border-emerald-600'
+            }`}
+          >
+            <Icon name="check" size={16} />
+          </span>
+        </button>
+      )}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
-          <span className="truncate">{t.description}</span>
+          <span className={`truncate ${checkable && t.paid ? 'text-slate-400 line-through decoration-slate-300' : ''}`}>{t.description}</span>
           {t.installments > 1 && (
             <span className="badge bg-indigo-100 text-indigo-700">
               {t.installment_number}/{t.installments}
@@ -57,20 +78,20 @@ function TxRow({ t, cat, method, onEdit, onDelete, onToggle }: RowProps) {
       >
         {t.paid ? (t.type === 'income' ? 'recebido' : 'pago') : t.type === 'income' ? 'a receber' : 'pendente'}
       </button>
-      <div className={`w-auto min-w-[4.5rem] shrink-0 text-right text-xs font-semibold sm:w-24 sm:text-sm ${t.type === 'income' ? 'text-emerald-600' : 'text-red-600'}`}>
+      <div className={`w-auto min-w-[4.5rem] shrink-0 whitespace-nowrap text-right text-xs font-semibold sm:w-28 sm:text-sm ${t.type === 'income' ? 'text-emerald-600' : 'text-red-600'}`}>
         {t.type === 'income' ? '+' : '−'} {money(t.amount)}
       </div>
-      <button className="btn !px-2" aria-label="Editar" onClick={() => onEdit(t)}>
-        ✏️
+      <button className="btn btn-icon" aria-label="Editar" onClick={() => onEdit(t)}>
+        <Icon name="pencil" size={16} />
       </button>
-      <button className="btn btn-danger !px-2" aria-label="Excluir" onClick={() => onDelete(t)}>
-        🗑
+      <button className="btn btn-danger btn-icon" aria-label="Excluir" onClick={() => onDelete(t)}>
+        <Icon name="trash" size={16} />
       </button>
     </li>
   )
 }
 
-function Section({ title, total, children, hint }: { title: string; total?: number; children: ReactNode; hint?: string }) {
+function Section({ title, total, children, hint }: { title: ReactNode; total?: number; children: ReactNode; hint?: string }) {
   return (
     <div className="card !p-0 overflow-hidden">
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
@@ -93,7 +114,7 @@ function TxList({ items, emptyText, row }: { items: Transaction[]; emptyText: st
       </div>
     )
   }
-  return <ul className="divide-y divide-slate-100">{items.map(row)}</ul>
+  return <ul className="divide-y divide-slate-100">{items.map((t) => row(t))}</ul>
 }
 
 /* ------------------------------------------------------------------ */
@@ -233,9 +254,11 @@ export default function Control() {
     await tx.reload()
   }
 
-  const row = (t: Transaction) => (
-    <TxRow key={t.id} t={t} cat={catOf(t.category_id)} method={methodOf(t.payment_method_id)} onEdit={edit} onDelete={del} onToggle={togglePaid} />
+  const row = (t: Transaction, checkable = false) => (
+    <TxRow key={t.id} t={t} cat={catOf(t.category_id)} method={methodOf(t.payment_method_id)} onEdit={edit} onDelete={del} onToggle={togglePaid} checkable={checkable} />
   )
+  // contas fixas e débito/pix: caixinha para marcar como pago
+  const rowCheck = (t: Transaction) => row(t, true)
 
   // ---------- formulário ----------
   const formMethod = form ? methodOf(form.payment_method_id) : undefined
@@ -288,11 +311,11 @@ export default function Control() {
           </Section>
 
           <Section title="Contas fixas" total={sum(fixed.map((t) => t.amount))} hint="Aluguel, internet, luz, assinaturas…">
-            <TxList items={fixed} emptyText="Nenhuma conta fixa neste mês. Ao lançar um gasto, marque “Conta fixa”." row={row} />
+            <TxList items={fixed} emptyText="Nenhuma conta fixa neste mês. Ao lançar um gasto, marque “Conta fixa”." row={rowCheck} />
           </Section>
 
           <div className="space-y-3">
-            <h2 className="px-1 text-sm font-semibold text-slate-500">CARTÕES DE CRÉDITO</h2>
+            <h2 className="px-1 text-lg font-semibold text-slate-700">Cartões de crédito</h2>
             {creditMethods.length === 0 && <Empty>Cadastre seus cartões em Configurações (com fechamento e vencimento da fatura).</Empty>}
             {creditMethods.map((m) => {
               const items = cardTx.filter((t) => t.payment_method_id === m.id)
@@ -303,18 +326,30 @@ export default function Control() {
               return (
                 <Section
                   key={m.id}
-                  title={`💳 ${m.name}`}
+                  title={
+                    <span className="inline-flex items-center gap-2">
+                      <Icon name="card" size={18} className="text-lilac-700" />
+                      {m.name}
+                    </span>
+                  }
                   total={total}
                   hint={dates ? `Fecha em ${dateBR(dates.closeISO)} · vence em ${dateBR(dates.dueISO)}` : 'Defina fechamento e vencimento em Configurações'}
                 >
                   <TxList items={items} emptyText="Nenhuma compra nesta fatura." row={row} />
                   {items.length > 0 && (
-                    <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2 text-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-4 py-2 text-sm">
                       <span className={overdue ? 'font-semibold text-red-600' : 'text-slate-600'}>
-                        {pending > 0 ? `${money(pending)} em aberto${overdue ? ' · fatura vencida' : ''}` : '✅ Fatura paga'}
+                        {pending > 0 ? (
+                          `${money(pending)} em aberto${overdue ? ' · fatura vencida' : ''}`
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-600">
+                            <Icon name="check-circle" size={16} />
+                            Fatura paga
+                          </span>
+                        )}
                       </span>
                       {pending > 0 && (
-                        <button className="btn" onClick={() => payInvoice(m)}>
+                        <button className="btn whitespace-nowrap" onClick={() => payInvoice(m)}>
                           Marcar fatura como paga
                         </button>
                       )}
@@ -331,7 +366,7 @@ export default function Control() {
           </div>
 
           <Section title="Débito / Pix / outros" total={sum(others.map((t) => t.amount))}>
-            <TxList items={others} emptyText="Nenhum gasto neste mês." row={row} />
+            <TxList items={others} emptyText="Nenhum gasto neste mês." row={rowCheck} />
           </Section>
         </div>
       )}

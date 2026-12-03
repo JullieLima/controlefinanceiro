@@ -7,8 +7,9 @@ import { dayMonthBR, money, pct, todayISO } from '../lib/format'
 import { INVESTMENT_TYPES, round2, sum } from '../lib/finance'
 import { fetchQuotes, hasQuoteToken, type Quote } from '../lib/quotes'
 import { Empty, Field, Modal, numberInput, PageHeader, Stat } from '../components/ui'
+import { Icon } from '../components/Icon'
 
-const COLORS = ['#6366f1', '#22c55e', '#f97316', '#0ea5e9', '#ec4899', '#eab308', '#8b5cf6', '#14b8a6']
+const COLORS = ['#f4a3c0', '#c9b6f2', '#a8e0c8', '#ffcfae', '#a9cff2', '#ffe29a', '#e7b3e3', '#b5ddd6']
 const REFRESH_MS = 30 * 60 * 1000 // o plano gratuito atualiza a cada ~30 min
 
 interface Form {
@@ -217,7 +218,8 @@ export default function Investments() {
         action={
           <div className="flex flex-wrap gap-2">
             <button className="btn flex-1 sm:flex-none" onClick={refresh} disabled={updating}>
-              {updating ? 'Atualizando…' : '↻ Atualizar cotações'}
+              <Icon name="refresh" size={16} />
+              {updating ? 'Atualizando…' : 'Atualizar cotações'}
             </button>
             <button className="btn btn-primary flex-1 sm:flex-none" onClick={() => setForm(blank)}>
               + Novo investimento
@@ -258,20 +260,20 @@ export default function Investments() {
         <>
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="card lg:col-span-2">
-              <h3 className="mb-3 text-sm font-semibold text-slate-500">EVOLUÇÃO DA CARTEIRA</h3>
+              <h3 className="mb-3 text-lg font-semibold text-slate-700">Evolução da carteira</h3>
               {evolution.length < 2 ? (
                 <p className="text-sm text-slate-500">O gráfico aparece a partir do segundo dia de uso: o app guarda um registro por dia sempre que você abre esta página.</p>
               ) : (
                 <div className="h-64">
                   <ResponsiveContainer>
                     <LineChart data={evolution}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3e1e8" />
                       <XAxis dataKey="name" fontSize={12} />
                       <YAxis fontSize={12} domain={['auto', 'auto']} tickFormatter={(v) => (Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : String(v))} />
                       <Tooltip formatter={(v) => money(Number(v))} />
-                      <Legend />
-                      <Line type="monotone" dataKey="Investido" stroke="#94a3b8" strokeWidth={2} dot={false} />
-                      <Line type="monotone" dataKey="Valor atual" stroke="#6366f1" strokeWidth={2} dot={false} />
+                      <Legend formatter={(v) => <span className="text-slate-600">{v}</span>} />
+                      <Line type="monotone" dataKey="Investido" stroke="#c9b6f2" strokeWidth={3} dot={false} />
+                      <Line type="monotone" dataKey="Valor atual" stroke="#e57aa0" strokeWidth={3} dot={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
@@ -279,7 +281,7 @@ export default function Investments() {
             </div>
 
             <div className="card">
-              <h3 className="mb-2 text-sm font-semibold text-slate-500">DISTRIBUIÇÃO</h3>
+              <h3 className="mb-2 text-lg font-semibold text-slate-700">Distribuição</h3>
               <div className="h-44">
                 <ResponsiveContainer>
                   <PieChart>
@@ -308,17 +310,17 @@ export default function Investments() {
 
           {profitability.length > 0 && (
             <div className="card mt-4">
-              <h3 className="mb-3 text-sm font-semibold text-slate-500">RENTABILIDADE POR INVESTIMENTO (%)</h3>
+              <h3 className="mb-3 text-lg font-semibold text-slate-700">Rentabilidade por investimento (%)</h3>
               <div style={{ height: Math.max(160, profitability.length * 38) }}>
                 <ResponsiveContainer>
                   <BarChart data={profitability} layout="vertical" margin={{ left: 10 }}>
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f3e1e8" />
                     <XAxis type="number" fontSize={12} tickFormatter={(v) => `${v}%`} />
                     <YAxis type="category" dataKey="name" fontSize={12} width={90} />
                     <Tooltip formatter={(v) => `${Number(v).toFixed(2).replace('.', ',')}%`} />
                     <Bar dataKey="Rentabilidade" radius={[0, 4, 4, 0]}>
                       {profitability.map((p) => (
-                        <Cell key={p.name} fill={p.Rentabilidade >= 0 ? '#22c55e' : '#ef4444'} />
+                        <Cell key={p.name} fill={p.Rentabilidade >= 0 ? '#9bdcbf' : '#f4a3b5'} />
                       ))}
                     </Bar>
                   </BarChart>
@@ -357,7 +359,7 @@ export default function Investments() {
                       {i.ticker && !q && updating && <div className="mt-1 text-xs text-slate-400">buscando cotação…</div>}
                     </div>
                     <div className="shrink-0 text-right">
-                      <div className="font-bold">{money(val)}</div>
+                      <div className="money font-semibold">{money(val)}</div>
                       <div className={`text-xs ${g >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
                         {sign(g)}
                         {money(g)} {i.invested_amount > 0 ? `(${sign(g)}${pct((g / i.invested_amount) * 100, 1)})` : ''}

@@ -4,6 +4,7 @@ import type { Account, Category, CategoryKind, PaymentKind, PaymentMethod, Trans
 import { ACCOUNT_TYPES, accountBalance, CATEGORY_KINDS, PAYMENT_KINDS } from '../lib/finance'
 import { money } from '../lib/format'
 import { Empty, Field, Modal, numberInput, PageHeader } from '../components/ui'
+import { Icon } from '../components/Icon'
 
 type Tab = 'pagamento' | 'categorias' | 'contas'
 
@@ -84,12 +85,13 @@ function PaymentMethods() {
             <div key={m.id} className="card">
               <div className="flex items-start justify-between">
                 <div>
-                  <div className="font-semibold">{m.kind === 'credit' ? '💳 ' : ''}{m.name}</div>
+                  <div className="font-semibold">{m.kind === 'credit' && <Icon name="card" size={16} className="mr-1.5 inline text-lilac-700" />}
+                    {m.name}</div>
                   <div className="text-xs text-slate-500">{PAYMENT_KINDS[m.kind]}</div>
                 </div>
                 <div className="flex gap-1">
                   <button
-                    className="btn !px-2"
+                    className="btn btn-icon"
                     onClick={() =>
                       setForm({
                         id: m.id,
@@ -102,10 +104,10 @@ function PaymentMethods() {
                       })
                     }
                   >
-                    ✏️
+                    <Icon name="pencil" size={16} />
                   </button>
-                  <button className="btn btn-danger !px-2" onClick={() => confirm('Excluir? Os lançamentos ficam sem forma de pagamento.') && methods.remove(m.id)}>
-                    🗑
+                  <button className="btn btn-danger btn-icon" onClick={() => confirm('Excluir? Os lançamentos ficam sem forma de pagamento.') && methods.remove(m.id)}>
+                    <Icon name="trash" size={16} />
                   </button>
                 </div>
               </div>
@@ -206,12 +208,12 @@ function Categories() {
     setForm(
       c
         ? { id: c.id, name: c.name, type: c.type, kind: c.kind ?? 'lifestyle', monthly_limit: c.monthly_limit ? String(c.monthly_limit) : '', color: c.color }
-        : { name: '', type: 'expense', kind: 'lifestyle', monthly_limit: '', color: '#6366f1' },
+        : { name: '', type: 'expense', kind: 'lifestyle', monthly_limit: '', color: '#f4a3c0' },
     )
 
   const group = (title: string, list: Category[]) => (
     <div>
-      <h2 className="mb-2 mt-5 text-sm font-semibold text-slate-500">{title}</h2>
+      <h2 className="mb-2 mt-5 text-lg font-semibold text-slate-700">{title}</h2>
       {list.length === 0 ? (
         <Empty>Nenhuma categoria.</Empty>
       ) : (
@@ -231,11 +233,11 @@ function Categories() {
                 {c.monthly_limit ? <span className="text-xs text-slate-500">limite {money(c.monthly_limit)}</span> : null}
               </div>
               <div className="flex gap-1">
-                <button className="btn !px-2" onClick={() => open(c)}>
-                  ✏️
+                <button className="btn btn-icon" onClick={() => open(c)}>
+                  <Icon name="pencil" size={16} />
                 </button>
-                <button className="btn btn-danger !px-2" onClick={() => confirm('Excluir categoria?') && cats.remove(c.id)}>
-                  🗑
+                <button className="btn btn-danger btn-icon" onClick={() => confirm('Excluir categoria?') && cats.remove(c.id)}>
+                  <Icon name="trash" size={16} />
                 </button>
               </div>
             </div>
@@ -253,8 +255,8 @@ function Categories() {
           + Categoria
         </button>
       </div>
-      {group('GASTOS', cats.rows.filter((c) => c.type === 'expense'))}
-      {group('ENTRADAS', cats.rows.filter((c) => c.type === 'income'))}
+      {group('Gastos', cats.rows.filter((c) => c.type === 'expense'))}
+      {group('Entradas', cats.rows.filter((c) => c.type === 'income'))}
 
       <Modal open={!!form} onClose={() => setForm(null)} title={form?.id ? 'Editar categoria' : 'Nova categoria'}>
         {form && (
@@ -340,11 +342,11 @@ function Accounts() {
                     <div className="text-xs text-slate-500">{ACCOUNT_TYPES[a.type] ?? a.type}</div>
                   </div>
                   <div className="flex gap-1">
-                    <button className="btn !px-2" onClick={() => setForm({ id: a.id, name: a.name, type: a.type, initial_balance: String(a.initial_balance) })}>
-                      ✏️
+                    <button className="btn btn-icon" onClick={() => setForm({ id: a.id, name: a.name, type: a.type, initial_balance: String(a.initial_balance) })}>
+                      <Icon name="pencil" size={16} />
                     </button>
-                    <button className="btn btn-danger !px-2" onClick={() => confirm('Excluir conta? Os lançamentos ficam sem conta.') && accs.remove(a.id)}>
-                      🗑
+                    <button className="btn btn-danger btn-icon" onClick={() => confirm('Excluir conta? Os lançamentos ficam sem conta.') && accs.remove(a.id)}>
+                      <Icon name="trash" size={16} />
                     </button>
                   </div>
                 </div>

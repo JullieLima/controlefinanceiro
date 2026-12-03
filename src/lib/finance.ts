@@ -56,7 +56,7 @@ export function spentByCategory(txs: Transaction[], cats: Category[], prefix: st
       return {
         id,
         name: c?.name ?? 'Sem categoria',
-        color: c?.color ?? '#94a3b8',
+        color: c?.color ?? '#cdbfd0',
         kind: c?.kind ?? null,
         limit: c?.monthly_limit ?? null,
         value,
@@ -65,7 +65,7 @@ export function spentByCategory(txs: Transaction[], cats: Category[], prefix: st
     .sort((a, b) => b.value - a.value)
 }
 
-const METHOD_COLORS = ['#6366f1', '#22c55e', '#f97316', '#0ea5e9', '#ec4899', '#eab308', '#8b5cf6', '#14b8a6']
+const METHOD_COLORS = ['#f4a3c0', '#c9b6f2', '#a8e0c8', '#ffcfae', '#a9cff2', '#ffe29a', '#e7b3e3', '#b5ddd6']
 
 export function spentByMethod(txs: Transaction[], methods: PaymentMethod[], prefix: string): Slice[] {
   const map = new Map<string, number>()

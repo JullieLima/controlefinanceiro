@@ -4,6 +4,7 @@ import type { Category, Debt, Investment, Transaction } from '../lib/types'
 import { currentMonth, money, pct, shiftMonth } from '../lib/format'
 import { activeDebts, budget503020, sum, summarize, totalOffers, totalSavingsWithOffers } from '../lib/finance'
 import { MonthPicker, PageHeader } from '../components/ui'
+import { Icon, type IconName } from '../components/Icon'
 
 type Tone = 'good' | 'warn' | 'bad' | 'info'
 interface Tip {
@@ -18,7 +19,7 @@ const toneCls: Record<Tone, string> = {
   bad: 'border-red-200 bg-red-50 text-red-800',
   info: 'border-sky-200 bg-sky-50 text-sky-800',
 }
-const toneIcon: Record<Tone, string> = { good: '✅', warn: '⚠️', bad: '🚨', info: '💡' }
+const toneIcon: Record<Tone, IconName> = { good: 'check-circle', warn: 'alert', bad: 'alert-circle', info: 'sparkles' }
 
 export default function Insights() {
   const tx = useTable<Transaction>('transactions', 'date', false)
@@ -114,12 +115,13 @@ export default function Insights() {
       <PageHeader title="Insights" subtitle="Onde você pode melhorar" action={<MonthPicker value={month} onChange={setMonth} />} />
       <div className="space-y-2">
         {tips.length === 0 ? (
-          <div className="card text-sm text-slate-500">Tudo em ordem por aqui. 👏</div>
+          <div className="card text-sm text-slate-500">Tudo em ordem por aqui.</div>
         ) : (
           tips.map((t, i) => (
-            <div key={i} className={`rounded-xl border p-3 text-sm ${toneCls[t.tone]}`}>
-              <div className="font-semibold">
-                {toneIcon[t.tone]} {t.title}
+            <div key={i} className={`rounded-2xl border p-3.5 text-sm ${toneCls[t.tone]}`}>
+              <div className="flex items-center gap-1.5 font-semibold">
+                <Icon name={toneIcon[t.tone]} size={16} />
+                {t.title}
               </div>
               <div className="mt-0.5">{t.text}</div>
             </div>

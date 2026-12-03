@@ -59,10 +59,10 @@ export default function Goals() {
             const p = (g.current_amount / g.target_amount) * 100
             const left = Math.max(0, g.target_amount - g.current_amount)
             let hint = ''
-            if (left === 0) hint = '🎉 Meta alcançada!'
+            if (left === 0) hint = 'Meta alcançada!'
             else if (g.deadline) {
               const m = monthsBetween(currentMonth(), g.deadline.slice(0, 7))
-              hint = m > 0 ? `Guarde ${money(left / m)} por mês para chegar a tempo (${m} ${m === 1 ? 'mês' : 'meses'}).` : '⏰ O prazo já chegou: ajuste a data ou o valor.'
+              hint = m > 0 ? `Guarde ${money(left / m)} por mês para chegar a tempo (${m} ${m === 1 ? 'mês' : 'meses'}).` : 'O prazo já chegou: ajuste a data ou o valor.'
             }
             return (
               <div key={g.id} className="card">

@@ -13,7 +13,7 @@ function PieCard({ title, data }: { title: string; data: { id: string; name: str
   const total = data.reduce((a, b) => a + b.value, 0)
   return (
     <div className="card">
-      <h3 className="mb-3 text-sm font-semibold text-slate-500">{title}</h3>
+      <h3 className="mb-3 text-lg font-semibold text-slate-700">{title}</h3>
       {data.length === 0 ? (
         <p className="text-sm text-slate-500">Sem gastos neste ano.</p>
       ) : (
@@ -105,8 +105,8 @@ export default function Dashboard() {
         <Stat label="Saídas no ano" value={money(s.expense)} tone="bad" />
         <Stat label="Saldo do ano" value={money(s.result)} tone={s.result >= 0 ? 'good' : 'bad'} hint="entradas − saídas de todos os meses" />
         <div className="card">
-          <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Investimentos</div>
-          <div className="mt-1 text-2xl font-bold">{money(investedValue)}</div>
+          <div className="text-sm font-semibold text-slate-500">Investimentos</div>
+          <div className="mt-1 money text-2xl font-semibold">{money(investedValue)}</div>
           <div className={`mt-1 text-xs ${gain >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
             {gain >= 0 ? '+' : ''}
             {money(gain)} {invested > 0 ? `(${pct((gain / invested) * 100, 1)})` : ''}
@@ -116,8 +116,8 @@ export default function Dashboard() {
           </Link>
         </div>
         <div className="card">
-          <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Dívidas negativadas</div>
-          <div className={`mt-1 text-2xl font-bold ${debt > 0 ? 'text-red-600' : 'text-emerald-600'}`}>{money(debt)}</div>
+          <div className="text-sm font-semibold text-slate-500">Dívidas negativadas</div>
+          <div className={`mt-1 money text-2xl font-semibold ${debt > 0 ? 'text-red-600' : 'text-emerald-600'}`}>{money(debt)}</div>
           <div className="mt-1 text-xs text-slate-500">
             {activeDebts(debts.rows).length} em aberto{offers > 0 ? ` · quitação ofertada: ${money(offers)}` : ''}
           </div>
@@ -126,8 +126,8 @@ export default function Dashboard() {
           </Link>
         </div>
         <div className="card">
-          <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Metas</div>
-          <div className="mt-1 text-2xl font-bold">
+          <div className="text-sm font-semibold text-slate-500">Metas</div>
+          <div className="mt-1 money text-2xl font-semibold">
             {money(goalsSaved)} <span className="text-sm font-normal text-slate-500">de {money(goalsTarget)}</span>
           </div>
           <div className="mt-2">
@@ -141,34 +141,34 @@ export default function Dashboard() {
       </div>
 
       <div className="card mt-4">
-        <h3 className="mb-3 text-sm font-semibold text-slate-500">ENTRADAS × SAÍDAS POR MÊS</h3>
+        <h3 className="mb-3 text-lg font-semibold text-slate-700">Entradas e saídas por mês</h3>
         <div className="h-72">
           <ResponsiveContainer>
             <BarChart data={months}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3e1e8" />
               <XAxis dataKey="name" fontSize={12} />
               <YAxis fontSize={12} tickFormatter={kfmt} />
               <Tooltip formatter={(v) => money(Number(v))} />
-              <Legend />
-              <Bar dataKey="Entradas" fill="#22c55e" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="Saídas" fill="#ef4444" radius={[4, 4, 0, 0]} />
+              <Legend formatter={(v) => <span className="text-slate-600">{v}</span>} />
+              <Bar dataKey="Entradas" fill="#8fd5b6" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="Saídas" fill="#f4a3b5" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <PieCard title="GASTOS POR CATEGORIA" data={byCat} />
-        <PieCard title="GASTOS POR FORMA DE PAGAMENTO" data={byMethod} />
+        <PieCard title="Gastos por categoria" data={byCat} />
+        <PieCard title="Gastos por forma de pagamento" data={byMethod} />
       </div>
 
       <div className="card mt-4">
-        <h3 className="mb-3 text-sm font-semibold text-slate-500">SALDO MÊS A MÊS</h3>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-12">
+        <h3 className="mb-3 text-lg font-semibold text-slate-700">Saldo mês a mês</h3>
+        <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-6">
           {months.map((m) => (
-            <div key={m.name} className="rounded-xl bg-slate-50 p-2 text-center">
+            <div key={m.name} className="rounded-2xl bg-slate-50 p-2.5 text-center">
               <div className="text-xs text-slate-500">{m.name}</div>
-              <div className={`text-xs font-semibold ${m.Saldo < 0 ? 'text-red-600' : m.Saldo > 0 ? 'text-emerald-600' : 'text-slate-400'}`}>
+              <div className={`money whitespace-nowrap text-sm font-semibold ${m.Saldo < 0 ? 'text-red-600' : m.Saldo > 0 ? 'text-emerald-600' : 'text-slate-400'}`}>
                 {m.Entradas === 0 && m.Saídas === 0 ? '—' : money(m.Saldo)}
               </div>
             </div>

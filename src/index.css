@@ -3,15 +3,106 @@
 @tailwind utilities;
 
 @layer base {
-  body { @apply bg-slate-50 text-slate-800 antialiased; }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply relative bg-slate-50 font-sans text-slate-800 antialiased;
+    isolation: isolate;
+  }
+
+  /* brilhos suaves de lilás e pêssego atrás de tudo (fixo, sem depender de background-attachment) */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(52rem 34rem at 100% -8%, #efe6ff 0%, rgba(239, 230, 255, 0) 62%),
+      radial-gradient(46rem 32rem at -10% 108%, #ffe8da 0%, rgba(255, 232, 218, 0) 60%),
+      radial-gradient(30rem 22rem at 55% 40%, #fff0f6 0%, rgba(255, 240, 246, 0) 70%);
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    outline: 2px solid #b94a76;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #fdc9dc;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
 }
 
 @layer components {
-  .card { @apply bg-white rounded-2xl border border-slate-200 shadow-sm p-4 md:p-5; }
-  .btn { @apply inline-flex items-center justify-center gap-1 rounded-xl px-3.5 py-2 text-sm font-medium transition border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-50; }
-  .btn-primary { @apply bg-brand-600 hover:bg-brand-700 text-white border-transparent; }
-  .btn-danger { @apply text-red-600 hover:bg-red-50; }
-  .input { @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100; }
-  .label { @apply block text-xs font-medium text-slate-500 mb-1; }
-  .badge { @apply inline-block rounded-full px-2 py-0.5 text-xs font-medium; }
+  .card {
+    @apply rounded-3xl border border-slate-200 bg-white/90 p-4 shadow-soft md:p-5;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-brand-50 disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-transparent bg-brand-300 text-slate-800 shadow-soft hover:border-transparent hover:bg-brand-400;
+  }
+  .btn-danger {
+    @apply text-red-600 hover:border-red-200 hover:bg-red-50;
+  }
+  .btn-icon {
+    @apply h-9 w-9 shrink-0 !p-0;
+  }
+
+  .input {
+    @apply w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 sm:text-sm;
+  }
+  .label {
+    @apply mb-1 block text-xs font-semibold text-slate-500;
+  }
+  .badge {
+    @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  /* quadradinho pastel que guarda um ícone */
+  .tile {
+    @apply inline-flex shrink-0 items-center justify-center rounded-2xl;
+  }
+  .tile-rose {
+    @apply bg-brand-100 text-brand-600;
+  }
+  .tile-lilac {
+    @apply bg-lilac-100 text-lilac-700;
+  }
+  .tile-mint {
+    @apply bg-emerald-100 text-emerald-700;
+  }
+  .tile-peach {
+    @apply bg-peach-100 text-peach-700;
+  }
+  .tile-butter {
+    @apply bg-amber-100 text-amber-800;
+  }
+  .tile-sky {
+    @apply bg-sky-100 text-sky-700;
+  }
+
+  /* números com algarismos alinhados */
+  .money {
+    @apply font-display;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
 }

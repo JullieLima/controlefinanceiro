@@ -65,26 +65,26 @@ export default function Budget() {
         <>
           <div className="mb-4 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 lg:grid-cols-4">
             <div className="card">
-              <div className="text-xs font-medium uppercase text-slate-500">Renda do mês</div>
-              <div className="mt-1 text-xl font-bold text-emerald-600">{money(b.income)}</div>
+              <div className="text-sm font-semibold text-slate-500">Renda do mês</div>
+              <div className="mt-1 money text-xl font-semibold text-emerald-600">{money(b.income)}</div>
             </div>
             <div className="card">
-              <div className="text-xs font-medium uppercase text-slate-500">Saídas</div>
-              <div className="mt-1 text-xl font-bold text-red-600">{money(b.expense)}</div>
+              <div className="text-sm font-semibold text-slate-500">Saídas</div>
+              <div className="mt-1 money text-xl font-semibold text-red-600">{money(b.expense)}</div>
             </div>
             <div className="card">
-              <div className="text-xs font-medium uppercase text-slate-500">Saldo do mês</div>
-              <div className={`mt-1 text-xl font-bold ${b.result >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{money(b.result)}</div>
+              <div className="text-sm font-semibold text-slate-500">Saldo do mês</div>
+              <div className={`mt-1 money text-xl font-semibold ${b.result >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{money(b.result)}</div>
             </div>
             <div className="card">
-              <div className="text-xs font-medium uppercase text-slate-500">Disponível para gastar</div>
-              <div className="mt-1 text-xl font-bold">{money(Math.max(0, b.income - b.expense))}</div>
+              <div className="text-sm font-semibold text-slate-500">Disponível para gastar</div>
+              <div className="mt-1 money text-xl font-semibold">{money(Math.max(0, b.income - b.expense))}</div>
             </div>
           </div>
 
           {/* barra empilhada da renda */}
           <div className="card mb-4">
-            <h3 className="mb-2 text-sm font-semibold text-slate-500">PARA ONDE FOI A SUA RENDA</h3>
+            <h3 className="mb-3 text-lg font-semibold text-slate-700">Para onde foi a sua renda</h3>
             <div className="flex h-5 w-full overflow-hidden rounded-full bg-slate-100">
               <div className="bg-sky-500" style={{ width: `${Math.min(100, b.pct.essential)}%` }} title="Essenciais" />
               <div className="bg-fuchsia-500" style={{ width: `${Math.min(100 - Math.min(100, b.pct.essential), b.pct.lifestyle)}%` }} title="Estilo de vida" />
@@ -95,9 +95,18 @@ export default function Budget() {
               />
             </div>
             <div className="mt-2 flex flex-wrap gap-4 text-xs text-slate-600">
-              <span>🟦 Essenciais {pct(b.pct.essential)}</span>
-              <span>🟪 Estilo de vida {pct(b.pct.lifestyle)}</span>
-              <span>🟩 Futuro {pct(b.pct.future)}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
+                Essenciais {pct(b.pct.essential)}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-fuchsia-500" />
+                Estilo de vida {pct(b.pct.lifestyle)}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                Futuro {pct(b.pct.future)}
+              </span>
             </div>
             {b.result < 0 && <p className="mt-2 text-xs text-red-600">Você gastou {money(-b.result)} acima da renda deste mês. Esse valor fica neste mês, sem passar para o próximo.</p>}
           </div>
@@ -117,7 +126,7 @@ export default function Budget() {
                     <span className={`badge ${g.over ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>{g.over ? (g.key === 'future' ? 'abaixo' : 'acima') : 'ok'}</span>
                   </div>
                   <div className="mt-3 flex items-end justify-between">
-                    <div className="text-2xl font-bold">{money(g.value)}</div>
+                    <div className="money text-2xl font-semibold">{money(g.value)}</div>
                     <div className="text-right text-xs text-slate-500">
                       meta {money(g.target)}
                       <br />({pct(b.income ? (g.value / b.income) * 100 : 0)} da renda)
@@ -129,7 +138,7 @@ export default function Budget() {
                   <p className="mt-2 text-xs text-slate-600">
                     {g.key === 'future'
                       ? diff >= 0
-                        ? `Você passou da meta em ${money(diff)}. 👏`
+                        ? `Você passou da meta em ${money(diff)}.`
                         : `Faltam ${money(-diff)} para chegar aos 20%.`
                       : diff > 0
                         ? `${money(diff)} acima da meta de ${g.share}%.`
